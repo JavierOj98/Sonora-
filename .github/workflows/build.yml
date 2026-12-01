@@ -36,16 +36,27 @@ jobs:
       - name: Extraer proyecto
         run: unzip -q SONORA-Android-GitHub-Ready.zip
 
+      - name: Localizar proyecto
+        run: |
+          PROJECT_DIR=$(dirname "$(find . -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "No se encontró el proyecto Android"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Proyecto encontrado en: $PROJECT_DIR"
+
       - name: Compilar SONORA
         run: |
-          cd SONORA-Android
+          cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: SONORA-APK
-          path: SONORA-Android/app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
+
 
 
 
