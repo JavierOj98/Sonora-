@@ -22,9 +22,14 @@ jobs:
           java-version: "17"
 
       - name: Configurar Android SDK
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -45,4 +50,5 @@ jobs:
         with:
           name: SONORA-APK
           path: SONORA-Android/app/build/outputs/apk/debug/*.apk
+
 
