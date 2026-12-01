@@ -4,21 +4,27 @@ name: Crear APK de SONORA
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Preparar Android
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      - name: Configurar Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -28,7 +34,7 @@ jobs:
       - name: Extraer proyecto
         run: |
           unzip -q SONORA-Android-GitHub-Ready.zip
-          
+
       - name: Compilar SONORA
         run: |
           cd SONORA-Android
@@ -39,3 +45,4 @@ jobs:
         with:
           name: SONORA-APK
           path: SONORA-Android/app/build/outputs/apk/debug/*.apk
+
